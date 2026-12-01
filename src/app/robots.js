@@ -1,7 +1,7 @@
-import { getPublicEnv } from "@/lib/env";
+import { getSiteUrl } from "@/lib/env";
 
-export default function robots() {
-  const site = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+export default async function robots() {
+  const site = await getSiteUrl();
   return {
     rules: {
       userAgent: "*",

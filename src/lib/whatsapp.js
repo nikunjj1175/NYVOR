@@ -30,13 +30,14 @@ export function buildProductEnquiryMessage({
   productUrl,
   currencySymbol = "₹",
 }) {
-  const sizeLine = size ? `Size: ${size}\n` : "";
+  const lines = ["Hello! I am interested in this perfume.", ""];
 
-  return `Hello! I am interested in this perfume.
+  if (productName) lines.push(`Product: ${productName}`);
+  if (size) lines.push(`Size: ${size}`);
+  if (price != null) lines.push(`Price: ${currencySymbol}${price}`);
+  if (productUrl) lines.push(`Product link: ${productUrl}`);
 
-Product: ${productName}
-${sizeLine}Price: ${currencySymbol}${price}
-Product link: ${productUrl}
+  lines.push("", "Please share more details and availability.");
 
-Please share more details and availability.`;
+  return lines.join("\n");
 }

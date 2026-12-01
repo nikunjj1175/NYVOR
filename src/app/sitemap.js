@@ -1,9 +1,10 @@
-import { getPublicEnv } from "@/lib/env";
+import { getSiteUrl } from "@/lib/env";
 import { listPublicProducts } from "@/lib/store";
 
 export default async function sitemap() {
-  const site = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+  const site = await getSiteUrl();
   const { items } = await listPublicProducts({ limit: 48, sort: "newest" });
+
   const staticRoutes = [
     "",
     "/products",

@@ -4,7 +4,7 @@ import ProductBuyBox from "@/components/storefront/ProductBuyBox";
 import ProductCard from "@/components/storefront/ProductCard";
 import ProductGallery from "@/components/storefront/ProductGallery";
 import Loader from "@/components/ui/Loader";
-import { getPublicEnv } from "@/lib/env";
+import { getSiteUrl } from "@/lib/env";
 import { getPublicProduct, getPublicSettings } from "@/lib/store";
 
 export async function generateMetadata({ params }) {
@@ -15,12 +15,13 @@ export async function generateMetadata({ params }) {
   }
 
   const { product } = result;
+  const siteUrl = await getSiteUrl();
   const image = product.images?.[0]?.url;
   return {
     title: product.name,
     description: product.shortDescription || product.description,
     alternates: {
-      canonical: `${getPublicEnv().NEXT_PUBLIC_SITE_URL}/product/${product.slug}`,
+      canonical: `${siteUrl}/product/${product.slug}`,
     },
     openGraph: {
       title: product.name,
@@ -37,9 +38,10 @@ export async function generateMetadata({ params }) {
 
 async function ProductContent({ params }) {
   const { slug } = await params;
-  const [result, settings] = await Promise.all([
+  const [result, settings, siteUrl] = await Promise.all([
     getPublicProduct(slug),
     getPublicSettings(),
+    getSiteUrl(),
   ]);
 
   if (!result) {
@@ -47,7 +49,6 @@ async function ProductContent({ params }) {
   }
 
   const { product, related } = result;
-  const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL;
   const productUrl = `${siteUrl}/product/${product.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",

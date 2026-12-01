@@ -126,4 +126,4 @@ export const enquirySchema = z.object({
   source: z.string().trim().max(40).optional(),
 });
 
-export { getEnvStatus, getMongoEnv, getPublicEnv, getServerEnv } from "@/lib/env";
+export { getEnvStatus, getMongoEnv, getServerEnv } from "@/lib/env";

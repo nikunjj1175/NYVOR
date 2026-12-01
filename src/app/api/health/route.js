@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { getEnvStatus } from "@/lib/env";
+import { getEnvStatus, getSiteUrl } from "@/lib/env";
 import { isMongoConfigured, tryConnectToDatabase, isMongoConnected } from "@/lib/mongodb";
 
 export async function GET() {
   const env = getEnvStatus();
+  const siteUrl = await getSiteUrl();
   let mongodb = isMongoConfigured() ? "configured" : "missing";
 
   if (isMongoConfigured()) {
@@ -13,7 +14,7 @@ export async function GET() {
 
   return NextResponse.json({
     ok: true,
-    siteUrl: env.siteUrl,
+    siteUrl,
     mongodb,
     cloudinary: env.cloudinaryConfigured ? "configured" : "missing",
     adminSecret: env.adminSecretConfigured ? "configured" : "missing",

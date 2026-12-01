@@ -21,13 +21,18 @@ export default function WhatsAppButton({
 
   async function openWhatsApp() {
     setError("");
+
+    // productUrl comes from the server. If it's missing for any reason,
+    // use the current browser URL — this is always correct on the client.
+    const resolvedProductUrl = productUrl || window.location.href;
+
     const text =
       message ||
       buildProductEnquiryMessage({
         productName: product?.name,
         size,
         price: product?.pricing?.sellingPrice ?? product?.sellingPrice,
-        productUrl,
+        productUrl: resolvedProductUrl,
         currencySymbol,
       });
     const url = buildWhatsAppUrl({ phone, message: text });

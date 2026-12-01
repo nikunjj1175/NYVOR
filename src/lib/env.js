@@ -1,14 +1,7 @@
+import { headers } from "next/headers";
 import { z } from "zod";
 
 const optionalSecret = z.string().trim().optional().or(z.literal(""));
-
-const publicEnvSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: z
-    .string()
-    .trim()
-    .url("NEXT_PUBLIC_SITE_URL must be a valid URL such as http://localhost:3000")
-    .default("http://localhost:3000"),
-});
 
 const mongoEnvSchema = z.object({
   MONGODB_URI: z
@@ -34,19 +27,24 @@ function formatZodError(error) {
     .join("\n");
 }
 
-export function getPublicEnv() {
-  const parsed = publicEnvSchema.safeParse({
-    NEXT_PUBLIC_SITE_URL:
-      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  });
+/**
+ * Returns the full origin (scheme + host) of the current request.
+ * Works in Server Components, Route Handlers, and middleware.
+ *
+ * Dev  → http://localhost:3000
+ * Prod → https://nyvor.com   (whatever the real host is)
+ *
+ * No env var needed — it reads the Host / x-forwarded-proto headers
+ * that Next.js / your hosting platform always provide.
+ */
+export async function getSiteUrl() {
+  const h = await headers();
 
-  if (!parsed.success) {
-    throw new Error(
-      `Invalid public environment variables:\n${formatZodError(parsed.error)}`,
-    );
-  }
+  // x-forwarded-proto is set by Vercel, Railway, nginx, etc.
+  const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? "http";
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
 
-  return parsed.data;
+  return `${proto}://${host}`;
 }
 
 export function getMongoEnv() {
@@ -98,7 +96,6 @@ export function getEnvStatus() {
   );
 
   return {
-    siteUrl: getPublicEnv().NEXT_PUBLIC_SITE_URL,
     mongoConfigured,
     cloudinaryConfigured,
     adminSecretConfigured,
@@ -112,21 +109,15 @@ export function logEnvStatus() {
   const status = getEnvStatus();
   const pending = [];
 
-  if (!status.mongoConfigured) {
-    pending.push("MONGODB_URI");
-  }
-  if (!status.adminSecretConfigured) {
-    pending.push("ADMIN_SESSION_SECRET (needed in Phase 3)");
-  }
-  if (!status.cloudinaryConfigured) {
-    pending.push("Cloudinary credentials (needed in Phase 4)");
-  }
+  if (!status.mongoConfigured) pending.push("MONGODB_URI");
+  if (!status.adminSecretConfigured) pending.push("ADMIN_SESSION_SECRET");
+  if (!status.cloudinaryConfigured) pending.push("Cloudinary credentials");
 
   if (pending.length > 0) {
     console.warn(
-      `[perfume-store] Setup incomplete. Missing: ${pending.join(", ")}. See .env.example.`,
+      `[nyvor] Setup incomplete. Missing: ${pending.join(", ")}. See .env.example.`,
     );
   } else {
-    console.info("[perfume-store] Core environment variables are present.");
+    console.info("[nyvor] Core environment variables are present.");
   }
 }
